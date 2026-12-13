@@ -2,6 +2,8 @@ package usecase
 
 import (
 	"context"
+	"fmt"
+	"time"
 
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/entity"
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/errcode"
@@ -27,6 +29,18 @@ type ListEpisodesResponse struct {
 func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest) (*ListEpisodesResponse, error) {
 	ctx, seg := xray.BeginSubsegment(ctx, "usecase.UsecaseImpl#ListEpisodes")
 	defer seg.Close(nil)
+
+	//? キャッシュがあれば返す（#6 キャッシュ）
+	// 答えが変わる条件をすべてキーに含める。先頭の名前は、ほかの API のキーと重ならないようにするため
+	key := fmt.Sprintf("episodes:%v", req)
+	resp := &ListEpisodesResponse{}
+	hit, err := u.valkey.Get(ctx, key, resp)
+	if err != nil {
+		return nil, errcode.New(err)
+	}
+	if hit {
+		return resp, nil
+	}
 
 	//? エピソードの一覧を取得
 	params := &repository.ListEpisodesParams{
@@ -99,12 +113,13 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 		_ = u.external.SendViewEvents(context.WithoutCancel(ctx), episodeIDs)
 	}()
 
-	//? レスポンスを作成
-	resp := &ListEpisodesResponse{
+	//? レスポンスを作成してキャッシュに10秒間保存
+	resp = &ListEpisodesResponse{
 		Episodes: episodes,
 		Series:   series,
 		Seasons:  seasons,
 	}
 	sanitizeListEpisodes(resp)
+	u.valkey.Set(ctx, key, resp, time.Second*10)
 	return resp, nil
 }
