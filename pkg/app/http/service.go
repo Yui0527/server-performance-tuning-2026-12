@@ -26,7 +26,7 @@ func NewService(usecase usecase.Usecase, logger *zap.Logger) *Service {
 
 func (s *Service) Register(mux *http.ServeMux) {
 	// pprof (プロファイル) を使うときは、次の行のコメントを外す
-	// registerProfiler(mux)
+	registerProfiler(mux)
 	mux.HandleFunc("GET /{$}", livenessCheck)
 	mux.HandleFunc("GET /series", s.listSeries)
 	mux.HandleFunc("GET /seasons", s.listSeasons)
