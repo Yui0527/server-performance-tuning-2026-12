@@ -119,8 +119,12 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 
 	//? --- ここまで -----------------------------------------
 
-	// 視聴イベントを外部サービスに送る（エラーは無視している）
-	_ = u.external.SendViewEvents(ctx, episodeIDs)
+	// 視聴イベントを外部サービスに送る
+	//! レスポンスには使わないので、完了を待たずに裏で送る（非同期）
+	// ctx はレスポンスを返すとキャンセルされるため、WithoutCancel で切り離す
+	go func() {
+		_ = u.external.SendViewEvents(context.WithoutCancel(ctx), episodeIDs)
+	}()
 
 	resp := &ListEpisodesResponse{
 		Episodes: episodes,
