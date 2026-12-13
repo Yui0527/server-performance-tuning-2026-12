@@ -29,7 +29,7 @@ $ curl 'localhost:8080/episodes?limit=3&offset=0&seasonId=374-745_s1&seriesId=37
 | `make slowlog` | スロークエリログを見る (100ms 超のクエリが記録される) |
 | `make mysql` | MySQL に接続する |
 | `make run-local` | アプリだけをホストで動かす (先に `docker compose up -d mysql valkey external-api` が必要) |
-| `make test` | テストを実行する (`-race` 付き) |
+| `make test` | テストを実行する (Docker 上) |
 | `make fmt` | コードを整形する (`go fmt`) |
 | `make lint` | 静的解析を実行する (`go vet`) |
 | `make generate` | `go generate` を実行する |

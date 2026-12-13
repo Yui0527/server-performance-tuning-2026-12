@@ -22,7 +22,7 @@ jobs:
           go-version: 1.27.4
 
       - name: Test
-        run: make test
+        run: go test -race -cover -parallel 4 ./...
 
   deploy:
     needs: test
