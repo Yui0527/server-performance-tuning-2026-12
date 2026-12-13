@@ -8,3 +8,4 @@ tmp/
 
 # 作業履歴 (手元だけに残す)
 history/
+.vscode/
