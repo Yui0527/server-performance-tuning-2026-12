@@ -37,13 +37,23 @@ run-local:
 test:
 	docker compose exec app go test -cover -parallel 4 ./...
 
+# データ競合の検出 (make up は不要)
+# -race には cgo と gcc が必要なので、alpine の app コンテナではなく Debian 版のイメージを使う
+.PHONY: test-race
+test-race:
+	docker run --rm \
+		-v "$(CURDIR)":/app -w /app \
+		-v wsperf-go-mod:/go/pkg/mod \
+		-v wsperf-go-build:/root/.cache/go-build \
+		golang:1.27.4 go test -race -cover -parallel 4 ./...
+
 .PHONY: fmt
 fmt:
-	go fmt ./...
+	docker compose exec app go fmt ./...
 
 .PHONY: lint
 lint:
-	go vet ./...
+	docker compose exec app go vet ./...
 
 .PHONY: generate
 generate:
