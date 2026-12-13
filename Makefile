@@ -35,7 +35,7 @@ run-local:
 
 .PHONY: test
 test:
-	go test -race -cover -parallel 4 ./...
+	docker compose exec app go test -cover -parallel 4 ./...
 
 .PHONY: fmt
 fmt:
